@@ -210,6 +210,12 @@ impl GPolygon {
     /// Initializes the polygon's metric data (normals, edge vectors).
     /// Translated from GPolygon::Init in Enggp.cpp
     pub fn init(&mut self) -> Result<(), i32> {
+        if self.obj_p2.is_equal(&self.obj_p3) {
+            self.i_triangle = true;
+        } else {
+            self.i_triangle = false;
+        }
+
         self.ov12 = self.obj_p2 - self.obj_p1;
         self.ov23 = self.obj_p3 - self.obj_p2;
         self.ov34 = self.obj_p4.unwrap_or(self.obj_p3) - self.obj_p3;
