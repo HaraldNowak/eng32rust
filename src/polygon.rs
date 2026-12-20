@@ -119,7 +119,14 @@ impl GPolygon {
             return Self::read(reader);
         }
         let parts: Vec<&str> = header.split_whitespace().collect();
-        println!("Header parts: {:?}", parts);
+        if parts.is_empty() {
+            return Ok(None);
+        }
+
+        let first_token = parts[0];
+        if first_token.parse::<i32>().is_err() {
+            return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, format!("Not a polygon header: {}", header)));
+        }
         
         // Handle different versions (Version 1 vs Version 2)
         // Version 2: "id color type prio"
