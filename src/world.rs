@@ -109,7 +109,7 @@ impl Default for RenderSettings {
             x_right: 640,
             y_upper: 0,
             y_lower: 480,
-            render_range_lin: 10000.0,
+            render_range_lin: 1000000.0,
         }
     }
 }
@@ -233,16 +233,25 @@ impl GWorld {
         let file = File::open(path)?;
         let mut reader = BufReader::new(file);
 
-        // Skip the first line (header)
-        let mut dummy = String::new();
-        reader.read_line(&mut dummy)?;
+        let mut first_line = String::new();
+        reader.read_line(&mut first_line)?;
+        let parts: Vec<&str> = first_line.trim().split_whitespace().collect();
+        let mut num_polys = 0;
+        if let Some(p) = parts.first() {
+            let n: i32 = p.parse().unwrap_or(0);
+            num_polys = n.abs();
+        }
 
-        loop {
+        let mut polygons_read = 0;
+        while polygons_read < num_polys {
             match crate::polygon::GPolygon::read(&mut reader) {
-                Ok(Some((poly, _))) => self.polygons.push(poly),
+                Ok(Some((poly, _))) => {
+                    self.polygons.push(poly);
+                    polygons_read += 1;
+                },
                 Ok(None) => break,
-                Err(e) => {
-                    return Err(e);
+                Err(_) => {
+                    continue;
                 }
             }
         }

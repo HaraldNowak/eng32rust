@@ -138,8 +138,22 @@ impl GPolygon {
                 parts[1].parse().unwrap_or(0),
                 parts[2].parse().unwrap_or(0),
             )
+        } else if parts.len() >= 2 {
+            (
+                parts[0].parse().unwrap_or(0),
+                parts[1].parse().unwrap_or(0),
+                0,
+                0,
+            )
+        } else if parts.len() == 1 {
+            (
+                0,
+                parts[0].parse().unwrap_or(0),
+                0,
+                0,
+            )
         } else {
-            return Ok(None); // Treat as end of file or invalid entry
+            return Ok(None);
         };
 
         let mut vertices = Vec::new();

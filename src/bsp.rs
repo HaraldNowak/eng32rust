@@ -310,14 +310,18 @@ impl GBSPNode {
 
         for idx in indices {
             if let Some(poly) = polygons.get(idx) {
+                let r = 0.3 + 0.7 * (((poly.i_fill_color as f32 + idx as f32 * 7.0) % 7.0) / 7.0);
+                let g = 0.3 + 0.7 * (((poly.i_fill_color as f32 + idx as f32 * 13.0) % 11.0) / 11.0);
+                let b = 0.3 + 0.7 * (((poly.i_fill_color as f32 + idx as f32 * 17.0) % 13.0) / 13.0);
+
                 let mut proj_poly = crate::polygon::GProjectedPolygon {
                     i_number: 0,
                     scr_p: [crate::primitives::GVect::zero(); 5],
                     ai_u_mapping: [0.0; 5],
                     ai_v_mapping: [0.0; 5],
-                    ai_r: [0.0; 5],
-                    ai_g: [0.0; 5],
-                    ai_b: [0.0; 5],
+                    ai_r: [r; 5],
+                    ai_g: [g; 5],
+                    ai_b: [b; 5],
                     a: 1.0,
                     scr_n: crate::primitives::GVect::zero(),
                     i_is_visible: true,
