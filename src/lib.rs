@@ -7,6 +7,7 @@ pub mod bsp;
 pub mod world;
 pub mod render;
 pub mod render_pipeline;
+pub mod texture;
 
 #[cfg(test)]
 mod bsp_tests;

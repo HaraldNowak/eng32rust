@@ -18,6 +18,24 @@ fn test_render_real_world_multi_angle() {
             panic!("Failed to load world: {}", e);
         }
 
+        let mut tlist = eng32rust::texture::GTextureList::new();
+        tlist.load_from_index("../eng32/SPACE/TEXD3D/TEXTURE.IND").expect("Failed to load TEXTURE.IND");
+
+        let sampler = renderer.device.create_sampler(&wgpu::SamplerDescriptor {
+            address_mode_u: wgpu::AddressMode::Repeat,
+            address_mode_v: wgpu::AddressMode::Repeat,
+            address_mode_w: wgpu::AddressMode::Repeat,
+            mag_filter: wgpu::FilterMode::Linear,
+            min_filter: wgpu::FilterMode::Linear,
+            ..Default::default()
+        });
+
+        let mut texture_bind_groups = std::collections::HashMap::new();
+        for tex in &tlist.textures {
+            let bg = tex.create_gpu_resources(&renderer.device, &renderer.queue, &pipeline.bind_group_layout, &sampler);
+            texture_bind_groups.insert(tex.id, bg);
+        }
+
         let mut settings = RenderSettings::default();
         settings.x_left = 0;
         settings.x_right = width as i32;
@@ -72,9 +90,33 @@ fn test_render_real_world_multi_angle() {
                 GVect::new(0.0, 1.0, 0.0),
                 "front"
             ),
+            (
+                center + GVect::new(0.0, -200.0, -1000.0), // Interior room view
+                GVect::new(0.0, 0.0, 1.0),
+                GVect::new(0.0, 1.0, 0.0),
+                "interior"
+            ),
+            (
+                center, // Center of world
+                GVect::new(0.0, 0.0, 1.0),
+                GVect::new(0.0, 1.0, 0.0),
+                "interior_center"
+            ),
+            (
+                GVect::new(0.0, 0.0, 5000.0), // Room 1
+                GVect::new(0.0, 0.0, 1.0),
+                GVect::new(0.0, 1.0, 0.0),
+                "interior_room1"
+            ),
+            (
+                GVect::new(5000.0, 0.0, 10000.0), // Room 2
+                GVect::new(1.0, 0.0, 0.0),
+                GVect::new(0.0, 1.0, 0.0),
+                "interior_room2"
+            ),
         ];
 
-        for (i, (pos, forward, up, vname)) in viewpoints.iter().enumerate() {
+        for (_i, (pos, forward, up, vname)) in viewpoints.iter().enumerate() {
             let mut viewer = Viewer::new();
             viewer.pos = *pos;
             viewer.set_orientation(*forward, *up);
@@ -116,7 +158,7 @@ fn test_render_real_world_multi_angle() {
 
             println!("Viewpoint {}: No-BSP visible polygons = {}", vname, nobsp_sorted.len());
 
-            pipeline.render(
+            pipeline.render_textured(
                 &renderer.device,
                 &renderer.queue,
                 &renderer.view,
@@ -125,6 +167,7 @@ fn test_render_real_world_multi_angle() {
                 height,
                 &settings,
                 &nobsp_sorted,
+                &texture_bind_groups,
             );
             let nobsp_filename = format!("union_nobsp_{}.png", vname);
             renderer.save_png(&nobsp_filename);
@@ -135,7 +178,7 @@ fn test_render_real_world_multi_angle() {
             
             println!("Viewpoint {}: BSP visible polygons = {}", vname, bsp_buffer.len());
 
-            pipeline.render(
+            pipeline.render_textured(
                 &renderer.device,
                 &renderer.queue,
                 &renderer.view,
@@ -144,6 +187,7 @@ fn test_render_real_world_multi_angle() {
                 height,
                 &settings,
                 &bsp_buffer,
+                &texture_bind_groups,
             );
             let bsp_filename = format!("union_bsp_{}.png", vname);
             renderer.save_png(&bsp_filename);

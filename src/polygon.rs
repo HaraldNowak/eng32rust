@@ -277,6 +277,8 @@ impl GPolygon {
             );
 
             projected.scr_p[i] = screen_pos;
+            projected.ai_u_mapping[i] = self.x_org[i];
+            projected.ai_v_mapping[i] = self.y_org[i];
 
             // Check render range
             if screen_pos.x.abs() >= settings.render_range_lin ||
@@ -298,6 +300,10 @@ impl GPolygon {
 
         projected.i_is_visible = visible;
         projected.i_number = if self.i_triangle { 3 } else { 4 };
+        if self.i_triangle {
+            projected.ai_u_mapping[3] = self.x_org[2];
+            projected.ai_v_mapping[3] = self.y_org[2];
+        }
         projected.p_gp = Some(self.clone()); // In a real system, this would be a reference
 
         visible
