@@ -67,7 +67,7 @@ fn test_render_real_world_multi_angle() {
         // 4 camera positions & orientations: (pos, forward, up, name)
         let viewpoints = vec![
             (
-                center + GVect::new(0.0, -14000.0, 0.0), // Top-down overhead like ALL.JPG
+                center + GVect::new(0.0, -14000.0, 0.0), // Top-down overhead
                 GVect::new(0.0, 1.0, 0.0),
                 GVect::new(0.0, 0.0, -1.0),
                 "topdown"
@@ -85,34 +85,28 @@ fn test_render_real_world_multi_angle() {
                 "side"
             ),
             (
-                center + GVect::new(0.0, 0.0, -14000.0), // Front view
+                center + GVect::new(0.0, 0.0, -1400.0), // Front view
                 GVect::new(0.0, 0.0, 1.0),
                 GVect::new(0.0, 1.0, 0.0),
                 "front"
             ),
             (
-                center + GVect::new(0.0, -200.0, -1000.0), // Interior room view
+                GVect::new(6376.0, 15535.0, 1688.0), // Inside Room2
+                GVect::new(-0.38, -0.91, -0.10).norm(1.0),
                 GVect::new(0.0, 0.0, 1.0),
-                GVect::new(0.0, 1.0, 0.0),
-                "interior"
+                "room2_interior"
             ),
             (
-                center, // Center of world
+                GVect::new(-3782.0, 11919.0, 850.0), // Inside Room4
+                GVect::new(0.31, -0.94, -0.07).norm(1.0),
                 GVect::new(0.0, 0.0, 1.0),
-                GVect::new(0.0, 1.0, 0.0),
-                "interior_center"
+                "room4_interior"
             ),
             (
-                GVect::new(0.0, 0.0, 5000.0), // Room 1
+                GVect::new(387.0, 16540.0, 1463.0), // Inside Room1
                 GVect::new(0.0, 0.0, 1.0),
                 GVect::new(0.0, 1.0, 0.0),
-                "interior_room1"
-            ),
-            (
-                GVect::new(5000.0, 0.0, 10000.0), // Room 2
-                GVect::new(1.0, 0.0, 0.0),
-                GVect::new(0.0, 1.0, 0.0),
-                "interior_room2"
+                "room1_interior"
             ),
         ];
 
@@ -144,7 +138,9 @@ fn test_render_real_world_multi_angle() {
                 };
                 if poly.project(&mut proj_poly, &viewer, &settings) {
                     proj_poly.central_project(&settings);
-                    nobsp_buffer.push(proj_poly);
+                    if proj_poly.check_vis(&settings) {
+                        nobsp_buffer.push(proj_poly);
+                    }
                 }
             }
 

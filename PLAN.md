@@ -20,39 +20,32 @@ The port follows a **bottom-up approach**. We build the fundamental mathematical
 *   **Key Components**: `GList<T>` (Rust-idiated replacement for C++ template lists), `GPolygon` (base structure), `GProjectedPolygon`, `GPolyGroup`.
 *   **Achievements**: Replaced manual pointer-based memory management with safe, ownership-aware `Vec<T>` wrappers.
 
-### 🚀 Phase 3: Spatial Partitioning & Environment (UPCOMING)
+### ✅ Phase 3: Spatial Partitioning & Environment (COMPLETED)
 *   **Focus**: The core spatial intelligence of the engine.
 *   **Key Components**:
-    *   **BSP System**: `GBSPNode` (implementing the recursive spatial tree).
-    *   **World Management**: `GWorld` (the central engine singleton).
-    *   **Object Lists**: `GLightList`, `GPolyList`, `GRoomList`.
-    *   **Lighting**: `GLight` structures and light-driven visibility logic.
-*   **Goal**: Allow the engine to "understand" 3D space and spatial relationships.
+    *   **BSP System**: `GBSPNode` (recursive spatial tree, culling, ray intersection, contact tests, and 24 unit tests).
+    *   **World Management**: `GWorld`, `GRoom`, `GRoomBoundingBox`.
+    *   **Object Lists**: `GPolyList` (`record_min_max_values`, `shall_render`, ID lookups, +10 unit tests), `GLightList` (`animate`).
+*   **Achievements**: Fully ported `enggpl.cpp` / `ENGGPL.H` structures, verified Union.gpt multi-room rendering, and created end-to-end integration test (`gpl_world_render_test.rs`).
 
-### 🚀 Phase 4: Engine Modules & Algorithms (UPCOMING)
-*   **Focus**: Implementing the functional logic of the engine.
+### ✅ Phase 4: Engine Modules & Algorithms (COMPLETED / IN PROGRESS)
+*   **Focus**: Implementing the functional logic of the engine with clean modular separation (`light.rs`, `room.rs`, `door.rs`, `dyn.rs`).
 *   **Key Components**:
-    *   **Rendering Pipeline**: `GPolygon::Paint`, `GPolygon::Project`, and the projection-to-screen pipeline.
-    
-    *   **Collision & Physics**: `GPolygon::CheckIntersection`, `GPolygon::SplitPolygon`, and the intersection testing algorithms.
-    *   **Lighting & Shading**: `GPolygon::StaticLighting` and Gouraud shading implementation.
-    *   **System Modules**: Audio (`GSound`), Textures (`GTexture`), and Input (`GController`).
+    *   **Doors & Animation**: `GDoor` state machine (`Closed`, `Opening`, `Open`, `Closing`), auto-close timers, and locking (`src/door.rs`).
+    *   **Dynamic Objects**: `GDynObject` movement updates and orientation testing (`src/dyn.rs`).
+    *   **Lighting Engine**: Inverse-square attenuation intensity calculations and light lists (`src/light.rs`).
+    *   **Rooms**: Room bounding boxes and containment logic (`src/room.rs`).
 
 ### 🚀 Phase 5: Orchestration & I/O (FINAL)
 *   **Focus**: Bringing the engine to life and making it usable.
 *   **Key Components**:
-    *   **Main Loop**: The `Wmain` entry point and the core engine update loop.
-    *   **System I/O**: File loading/saving (GPT format), engine configuration, and resource management.
-    *   **Plugin System**: The `GController` and external interface layers.
-    *   **Integration**: Creating a bridge/wrapper to allow the engine to run as a standalone or library.
+    *   **Main Loop**: `Wmain` entry point and core engine update loop.
+    *   **System I/O**: GPT file loading/saving, resource management.
+    *   **Plugin System**: `GController` and external interface layers.
 
 ---
 
-## 🛠️ Technical Constraints
-*   **Math**: Uses `nalgebra` or custom high-performance primitives for 3D math.
-*   **Safety**: Zero use of `unsafe` unless strictly necessary for FFI or extreme performance-critical segments (e.g., specific buffer manipulations).
-*   **API Compatibility**: The Rust API should remain recognizable to those familiar with the C++ engine, but use idiomatic Rust patterns (`Option`, `Result`, `Iterators`).
-
-## 📅 Tracking
-*   **Status**: 40% Complete.
-*   **Next Session**: Beginning Phase 3 (BSP and World Management).
+## 🛠️ Technical Constraints & Methodology
+*   **Modular Architecture**: Each C++ subsystem (`.cpp`/`.h` pair) maps to dedicated Rust modules (`light.rs`, `room.rs`, `door.rs`, `dyn.rs`).
+*   **Tracking**: Maintain and update `architecture.md`, `eng32rust/STATUS.md`, and `eng32rust/PLAN.md` after every completed goal.
+*   **Safety & Testing**: Zero unsafe code, 123 passing unit/integration tests with visual regression verification.

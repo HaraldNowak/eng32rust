@@ -67,7 +67,7 @@ impl GBSPNode {
         Some(Box::new(node))
     }
 
-    pub fn classify_room(&mut self, room_list: &[crate::world::GRoom]) {
+    pub fn classify_room(&mut self, room_list: &[crate::room::GRoom]) {
         for (room_idx, room) in room_list.iter().enumerate() {
             if room.is_inside(self.bound_x_min, self.bound_y_min, self.bound_z_min) {
                 self.room = Some(room_idx);
@@ -168,7 +168,7 @@ impl GBSPNode {
     pub fn insert_object(
         &mut self,
         polygons: &[crate::polygon::GPolygon],
-        objects: &mut [crate::world::GDynObject],
+        objects: &mut [crate::r#dyn::GDynObject],
         obj_idx: usize,
         node_idx: usize,
     ) {

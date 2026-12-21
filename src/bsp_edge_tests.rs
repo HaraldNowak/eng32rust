@@ -5,7 +5,7 @@ mod tests {
     use crate::bsp::GBSPNode;
     use crate::primitives::{GVect, GCoord};
     use crate::polygon::GPolygon;
-    use crate::world::{GRoom, GRoomBoundingBox};
+    use crate::room::{GRoom, GRoomBoundingBox};
 
     fn create_poly(id: i32, nn: GVect, d: GCoord, is_tri: bool) -> GPolygon {
         let mut poly = GPolygon {
@@ -85,7 +85,7 @@ mod tests {
         let polygons = vec![poly];
 
         let mut objects = vec![
-            crate::world::GDynObject::new("OnPlane", GVect::new(0.0, 0.0, 0.0)),
+            crate::r#dyn::GDynObject::new("OnPlane", GVect::new(0.0, 0.0, 0.0)),
         ];
 
         node.insert_object(&polygons, &mut objects, 0, 0);

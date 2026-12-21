@@ -5,7 +5,9 @@ mod tests {
     use crate::bsp::GBSPNode;
     use crate::primitives::{GVect, GCoord};
     use crate::polygon::GPolygon;
-    use crate::world::{GRoom, GRoomBoundingBox};
+    use crate::room::GRoom;
+    use crate::room::GRoomBoundingBox;
+    use crate::r#dyn::GDynObject;
 
     fn create_dummy_polygon(id: i32, nn: GVect, d: GCoord) -> GPolygon {
         let mut poly = GPolygon {
@@ -133,8 +135,8 @@ mod tests {
         let polygons = vec![poly];
 
         let mut objects = vec![
-            crate::world::GDynObject::new("Obj1", GVect::new(0.0, -1.0, 0.0)),
-            crate::world::GDynObject::new("Obj2", GVect::new(0.0, 1.0, 0.0)),
+            crate::r#dyn::GDynObject::new("Obj1", GVect::new(0.0, -1.0, 0.0)),
+            crate::r#dyn::GDynObject::new("Obj2", GVect::new(0.0, 1.0, 0.0)),
         ];
 
         node.insert_object(&polygons, &mut objects, 0, 0);
@@ -247,7 +249,7 @@ mod tests {
         let polygons = vec![poly0, poly1];
 
         let mut objects = vec![
-            crate::world::GDynObject::new("Obj1", GVect::new(-1.0, -1.0, 0.0)), // Left of poly0
+            crate::r#dyn::GDynObject::new("Obj1", GVect::new(-1.0, -1.0, 0.0)), // Left of poly0
         ];
 
         // Root should send it to left_node
@@ -363,7 +365,7 @@ mod tests {
         let polygons = vec![poly];
 
         let mut objects = vec![
-            crate::world::GDynObject::new("Out", GVect::new(10.0, 10.0, 10.0)),
+            crate::r#dyn::GDynObject::new("Out", GVect::new(10.0, 10.0, 10.0)),
         ];
 
         node.insert_object(&polygons, &mut objects, 0, 0);
@@ -468,7 +470,7 @@ mod tests {
     #[test]
     fn test_world_dyn_object_orientation_coplanar() {
         let poly = create_dummy_polygon(0, GVect::new(0.0, 1.0, 0.0), 0.0);
-        let obj = crate::world::GDynObject::new("Obj", GVect::new(1.0, 0.0, 1.0));
+        let obj = crate::r#dyn::GDynObject::new("Obj", GVect::new(1.0, 0.0, 1.0));
         let orientation = obj.compare_orientation(&poly);
         assert_eq!(orientation, 0); // Coplanar or within tolerance
     }
@@ -531,4 +533,126 @@ mod tests {
         );
         assert!(result > 0);
     }
+
+    #[test]
+    fn test_bsp_node_empty_properties() {
+        let node = GBSPNode::new(None);
+        assert!(node.polygon.is_none());
+        assert!(node.left.is_none());
+        assert!(node.right.is_none());
+        assert_eq!(node.dont_care.len(), 0);
+        assert_eq!(node.id, 0);
+    }
+
+    #[test]
+    fn test_bsp_build_empty_list() {
+        let mut polygons: Vec<GPolygon> = Vec::new();
+        let tree = GBSPNode::build(&mut polygons);
+        assert!(tree.is_none());
+    }
+
+    #[test]
+    fn test_bsp_classify_room_multiple_overlapping() {
+        let mut node = GBSPNode::new(None);
+        node.bound_x_min = 2.0; node.bound_x_max = 3.0;
+        node.bound_y_min = 2.0; node.bound_y_max = 3.0;
+        node.bound_z_min = 2.0; node.bound_z_max = 3.0;
+
+        let mut r1 = GRoom::new("Room1");
+        r1.bounding_boxes.push(GRoomBoundingBox { x_min: 0.0, x_max: 10.0, y_min: 0.0, y_max: 10.0, z_min: 0.0, z_max: 10.0 });
+        let mut r2 = GRoom::new("Room2");
+        r2.bounding_boxes.push(GRoomBoundingBox { x_min: 2.0, x_max: 4.0, y_min: 2.0, y_max: 4.0, z_min: 2.0, z_max: 4.0 });
+
+        let rooms = vec![r1, r2];
+        node.classify_room(&rooms);
+        assert_eq!(node.room, Some(0)); // Matches first room that satisfies
+    }
+
+    #[test]
+    fn test_bsp_contact_with_multiple_planes() {
+        let mut node = GBSPNode::new(None);
+        node.bound_x_min = -10.0; node.bound_x_max = 10.0;
+        node.bound_y_min = -10.0; node.bound_y_max = 10.0;
+        node.bound_z_min = -10.0; node.bound_z_max = 10.0;
+        let poly = create_dummy_polygon(0, GVect::new(0.0, 1.0, 0.0), 0.0);
+        let polygons = vec![poly];
+        node.dont_care.push(0);
+
+        let mut viewer_pos = GVect::new(0.0, -0.05, 0.0);
+        let result = node.test_contact(&polygons, &mut viewer_pos, 0.1);
+        assert_eq!(result, -1);
+    }
+
+    #[test]
+    fn test_bsp_ray_box_intersection_edge_cases() {
+        // Ray starting outside, parallel to box
+        let intersects = GBSPNode::ray_intersects_box(
+            &GVect::new(-10.0, 5.0, 5.0),
+            &GVect::new(1.0, 0.0, 0.0),
+            0.0, 10.0,
+            0.0, 10.0,
+            0.0, 10.0,
+        );
+        assert!(intersects);
+    }
+
+    #[test]
+    fn test_bsp_insert_object_edge() {
+        let mut node = GBSPNode::new(None);
+        node.bound_x_min = -10.0; node.bound_x_max = 10.0;
+        node.bound_y_min = -10.0; node.bound_y_max = 10.0;
+        node.bound_z_min = -10.0; node.bound_z_max = 10.0;
+        let polygons = Vec::new();
+        let mut objects = vec![crate::r#dyn::GDynObject::new("Obj", GVect::new(0.0, 0.0, 0.0))];
+
+        node.insert_object(&polygons, &mut objects, 0, 0);
+        assert_eq!(node.left_dyn, Some(0));
+    }
+
+    #[test]
+    fn test_bsp_paint_traversal_empty() {
+        let root = GBSPNode::new(None);
+        let polygons = Vec::new();
+        let mut render_buf = Vec::new();
+        let viewer = crate::world::Viewer::new();
+        let settings = crate::world::RenderSettings::default();
+
+        root.paint(&polygons, &viewer, &settings, &mut render_buf);
+        assert_eq!(render_buf.len(), 0);
+    }
+
+    #[test]
+    fn test_bsp_check_intersection_no_hit() {
+        let mut node = GBSPNode::new(None);
+        node.bound_x_min = -10.0; node.bound_x_max = 10.0;
+        node.bound_y_min = -10.0; node.bound_y_max = 10.0;
+        node.bound_z_min = -10.0; node.bound_z_max = 10.0;
+
+        let poly = create_dummy_polygon(0, GVect::new(0.0, 1.0, 0.0), 0.0);
+        node.dont_care.push(0);
+
+        let polygons = vec![poly];
+        let ray_begin = GVect::new(0.5, 50.0, 0.5);
+        let ray_dir = GVect::new(0.0, 1.0, 0.0); // pointing away
+        let mut pt = 10.0;
+
+        let result = node.check_intersection(
+            &polygons,
+            &ray_dir,
+            &ray_begin,
+            &mut pt,
+            true,
+            &|p| p.id + 1,
+        );
+        assert_eq!(result, 0);
+    }
+
+    #[test]
+    fn test_bsp_alt_dont_care_handling_edge() {
+        let mut node = GBSPNode::new(None);
+        node.alt_dont_care.push(0);
+        assert_eq!(node.alt_dont_care.len(), 1);
+        assert_eq!(node.alt_dont_care[0], 0);
+    }
 }
+
