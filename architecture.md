@@ -15,6 +15,7 @@
 | `GWorld` | `ENGWRLD.H` | `src/world.rs` | ✅ Completed | World loading (.gpt files), entity management. |
 | Rendering Pipeline & Textures | `ENGGLID.H`, `engtext.h` | `src/render.rs`, `src/texture.rs`, `src/render_pipeline.rs` | ✅ Completed | WGPU headless rendering, Z-buffering, texture loading (.ind, .bmp), end-to-end PNG export. |
 | Player & Movement Controller | `engint.cpp`, `gmain.cpp` | `src/player.rs` | ✅ Completed | Keyboard input translation, camera yaw/pitch angles, speed/acceleration integration, and contact collision correction. |
+| Main Engine App Loop & Orchestration | `gmain.cpp`, `Wmain.cpp` | `src/gmain.rs` | ✅ Completed | Main game loop orchestration, tick updating, door/light/object animation, and collision-restricted rendering. |
 
 ---
-*Located at `eng32rust/architecture.md`. All 125 tests passing successfully with modular component separation.*
+*Located at `eng32rust/architecture.md`. All 126 tests passing successfully with modular component separation.*

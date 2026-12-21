@@ -13,7 +13,8 @@
 - **Lighting Engine (`GLight` & `GLightList`):** Ported inverse-square law / distance lighting intensity calculations and animation counter handling.
 - **End-to-End Level Rendering:** Verified `Union.gpt` rendering using `GPolyList`, `GLightList`, and BSP trees (`gpl_world_render_test.rs` generating `gpl_world_render_output.png`).
 - **Player Movement & Input Translation (`engint.cpp` / `gmain.cpp`):** Fully ported player controller (`src/player.rs`) supporting forward/backward movement, strafing, turning, velocity/acceleration integration, and BSP contact collision detection.
-- **Test Suite:** 125 passing unit and integration tests with zero failures.
+- **Main Engine Application Loop (`src/gmain.rs`):** Fully ported main application loop and runtime orchestration (`GameApp`) combining input processing, movement with BSP collision restriction, object/door/light animation, and GPU rendering frames.
+- **Test Suite:** 126 passing unit and integration tests with zero failures.
 
 ---
 
