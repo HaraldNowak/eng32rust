@@ -9,6 +9,7 @@ pub mod light;
 pub mod room;
 pub mod door;
 pub mod r#dyn;
+pub mod player;
 pub mod render;
 pub mod render_pipeline;
 pub mod texture;

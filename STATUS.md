@@ -12,14 +12,15 @@
 - **Dynamic Objects & Door Animations (`GDynObject`, `GDoor`):** Fully ported door state machine (`Closed`, `Opening`, `Open`, `Closing`), auto-close timers, locking, and dynamic object movement/updating with dedicated unit tests.
 - **Lighting Engine (`GLight` & `GLightList`):** Ported inverse-square law / distance lighting intensity calculations and animation counter handling.
 - **End-to-End Level Rendering:** Verified `Union.gpt` rendering using `GPolyList`, `GLightList`, and BSP trees (`gpl_world_render_test.rs` generating `gpl_world_render_output.png`).
-- **Test Suite:** 123 passing unit and integration tests with zero failures.
+- **Player Movement & Input Translation (`engint.cpp` / `gmain.cpp`):** Fully ported player controller (`src/player.rs`) supporting forward/backward movement, strafing, turning, velocity/acceleration integration, and BSP contact collision detection.
+- **Test Suite:** 125 passing unit and integration tests with zero failures.
 
 ---
 
 ## 2. Porting Methodology & Guidelines
 - **Single C++/Header Pair Focus:** All porting tasks target exactly one `.cpp` and `.h` pair at a time (`enggpl.cpp` / `ENGGPL.H`).
 - **Header-Only Reference Rule:** References to external classes are restricted to header files (`.h`) only.
-- **Seamless Continuity:** All markdown tracking files (`PLAN.md`, `STATUS.md`, `architecture.md`, `MEMORY.md`, `PORTING_GUIDELINES.md`) are kept fully updated.
+- **Seamless Continuity:** All markdown tracking files (`eng32rust/PLAN.md`, `eng32rust/STATUS.md`, `eng32rust/architecture.md`, `PORTING_GUIDELINES.md`) are kept fully updated.
 
 ---
 

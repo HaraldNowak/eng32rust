@@ -47,5 +47,5 @@ The port follows a **bottom-up approach**. We build the fundamental mathematical
 
 ## 🛠️ Technical Constraints & Methodology
 *   **Modular Architecture**: Each C++ subsystem (`.cpp`/`.h` pair) maps to dedicated Rust modules (`light.rs`, `room.rs`, `door.rs`, `dyn.rs`).
-*   **Tracking**: Maintain and update `architecture.md`, `eng32rust/STATUS.md`, and `eng32rust/PLAN.md` after every completed goal.
+*   **Tracking**: Maintain and update `eng32rust/architecture.md`, `eng32rust/STATUS.md`, and `eng32rust/PLAN.md` after every completed goal.
 *   **Safety & Testing**: Zero unsafe code, 123 passing unit/integration tests with visual regression verification.

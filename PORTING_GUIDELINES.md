@@ -11,8 +11,8 @@
    - **Do NOT read or inspect `.cpp` files** of other classes that are not currently being ported.
 
 3. **Architecture & Status Tracking:**
-   - Maintain and update `architecture.md` at the project root to track C++ classes, corresponding Rust modules, and their porting status.
-   - Document current progress, achievements, and next steps in `STATUS.md` and `eng32rust/STATUS.md`.
+   - Maintain and update `eng32rust/architecture.md` to track C++ classes, corresponding Rust modules, and their porting status.
+   - Document current progress, achievements, and next steps in `eng32rust/STATUS.md`.
    - Update both tracking files immediately after every completed goal or milestone.
 
 4. **Safety & Fidelity:**

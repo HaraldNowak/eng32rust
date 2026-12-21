@@ -14,6 +14,7 @@
 | `GDynObject` | `engdyn.h` | `src/dyn.rs` | ✅ Completed | Dynamic objects, velocity-based movement updating, and orientation tests. |
 | `GWorld` | `ENGWRLD.H` | `src/world.rs` | ✅ Completed | World loading (.gpt files), entity management. |
 | Rendering Pipeline & Textures | `ENGGLID.H`, `engtext.h` | `src/render.rs`, `src/texture.rs`, `src/render_pipeline.rs` | ✅ Completed | WGPU headless rendering, Z-buffering, texture loading (.ind, .bmp), end-to-end PNG export. |
+| Player & Movement Controller | `engint.cpp`, `gmain.cpp` | `src/player.rs` | ✅ Completed | Keyboard input translation, camera yaw/pitch angles, speed/acceleration integration, and contact collision correction. |
 
 ---
-*All 123 tests passing successfully with modular component separation.*
+*Located at `eng32rust/architecture.md`. All 125 tests passing successfully with modular component separation.*
